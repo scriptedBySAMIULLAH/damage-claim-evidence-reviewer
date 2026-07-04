@@ -22,20 +22,23 @@ Processes a full 44-row claim CSV in ~17 minutes on the free-tier Gemini API.
 ---
 
 ## Architecture
+
+```
 CSV row
-│
-▼
+  │
+  ▼
 main.py
-├── image_processor.py      resize → JPEG Q85 → base64
-├── arbiter.py              one Gemini vision call (temp=0.0, JSON mode)
-│     └── returns per-image observations + structured fields
-└── decision.py             pure Python — derives final claim_status
-from observations via a lookup table
-│
-▼
+  ├── image_processor.py   resize → JPEG Q85 → base64
+  ├── arbiter.py           one Gemini vision call (temp=0.0, JSON mode)
+  │                        └── returns per-image observations + structured fields
+  └── decision.py          pure Python — derives final claim_status
+  │                        from observations via a lookup table
+  ▼
 output.csv (14 fields)
-**Key design choice:** the model reports observations (part_visible,
-image_quality_sufficient, damage_present_on_visible_part). Python decides
+```
+
+**Key design choice:** the model reports observations (`part_visible`,
+`image_quality_sufficient`, `damage_present_on_visible_part`). Python decides
 the final verdict via a fixed lookup table. This makes the decision
 auditable, testable without API calls, and consistent — the verdict can
 never contradict the observations it's derived from.
